@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-ESPHome firmware for an M5Stack CoreS3 (ESP32-S3) with RS232 Module 13.2 that acts as a serial-to-TCP bridge. Clients connect via TCP to port 6638 for transparent bidirectional RS232 data relay.
+ESPHome firmware for an M5Stack Atom Lite (ESP32-PICO-D4) with a DFRobot SEN0337 TOF laser distance sensor connected via UART. A local ESPHome external component parses the sensor's 16-byte UART frames and exposes distance and signal strength as native ESPHome/Home Assistant sensors.
 
 ## Build Commands
 
@@ -23,35 +23,45 @@ After any YAML change, run `pixi run compile` to verify correctness.
 
 ## Architecture
 
-**Main config:** `cores3-serialserver.yaml` — contains all device-specific configuration.
+**Main config:** `atomlite-distance.yaml` — contains all device-specific configuration.
+
+**Local external component** in `components/dfrobot_sen0337/`:
+- `__init__.py` — component registration, UART device schema
+- `sensor.py` — sensor platform config (distance, signal strength)
+- `dfrobot_sen0337.h` — C++ header (component class declaration)
+- `dfrobot_sen0337.cpp` — C++ implementation (frame parsing, checksum validation, publishing)
 
 **Reusable packages** in `packages/common/` are included via `!include`:
 - `wifi.yaml` — WiFi info sensors (IP, SSID, MAC, signal strength, scan results)
 - `uptime.yaml` — uptime sensor with human-readable text conversion
 - `debug.yaml` — heap free, loop time, internal temperature, ESPHome version
 
-**External components** (fetched from GitHub at compile time):
-- `oxan/esphome-stream-server` — TCP-to-UART bridge (stream_server + sensors)
-- `m5stack/M5CoreS3-Esphome` — CoreS3 board init component (`board_m5cores3` handles AXP2101 power management)
-
 ## Integrations
 
-- **web_server** (port 80) — device dashboard with status, baud rate selector, and OTA update
+- **web_server** (port 80) — device dashboard with status and OTA update
 - **api** — Home Assistant native API (reboot timeout disabled)
 - **ota** — over-the-air firmware updates via ESPHome
 - **captive_portal** — WiFi provisioning AP on first boot / when no network is saved
 - **improv_serial** — WiFi provisioning via USB serial (used by ESPHome web dashboard)
-- **psram** — octal mode at 80MHz for additional memory
 
 ## Key Design Decisions
 
-- **Logger uses default serial** — on ESP32-S3, the logger defaults to USB CDC serial, which does not conflict with the RS232 UART on GPIO17/18. No need to set `baud_rate: 0`.
-- **No `secrets.yaml`** — WiFi is configured at runtime via captive portal, not hardcoded.
-- **`name_add_mac_suffix: true`** — allows multiple devices with the same firmware.
-- **Runtime baud rate** — uses a `template select` with `restore_value: true` and lambda calling `set_baud_rate()` + `load_settings()` on the UART component.
-- **M5 libraries** (`M5GFX`, `M5Unified`) are included as PlatformIO libraries because `board_m5cores3` depends on them, even though display/touchscreen components are not used.
-- **`CONFIG_ARDUINO_LOOP_STACK_SIZE: 32768`** — increased from the default 8KB because the combination of web server, stream server, and other components requires more stack space.
+- **Local component** (`source: components`) — no external GitHub dependency, lives in repo
+- **Active mode only** — SEN0337 continuously sends 16-byte frames; component just parses, no query commands
+- **Distance in meters** — raw mm from sensor divided by 1000, standard for HA distance sensors
+- **Checksum validation** — frames with bad checksum are dropped with a log warning
+- **No `secrets.yaml`** — WiFi is configured at runtime via captive portal, not hardcoded
+- **`name_add_mac_suffix: true`** — allows multiple devices with the same firmware
+- **Logger uses USB CDC serial** — does not conflict with sensor UART on GPIO26/32
+
+## SEN0337 UART Protocol
+
+- Baud rate: 115200, active output mode (sensor pushes 16-byte frames)
+- Header: `0x57 0x00 0xFF 0x00`
+- Distance: bytes 8-9 (uint16 LE, mm), status: byte 11 (0 = valid)
+- Signal strength: bytes 12-13 (uint16 LE)
+- Checksum: byte 15 (sum of bytes 0-14 & 0xFF)
 
 ## Hardware Pin Mapping
 
-- UART TX: GPIO17, RX: GPIO18 (RS232 Module 13.2 on CoreS3 bus)
+- UART TX: GPIO26, RX: GPIO32 (DFRobot SEN0337 on Atom Lite Grove port)
