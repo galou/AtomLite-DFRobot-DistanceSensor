@@ -22,17 +22,12 @@ uart:
   id: uart_sensor
   tx_pin: GPIO26
   rx_pin: GPIO32
-  baud_rate: 115200
-
-dfrobot_sen0337:
-  uart_id: uart_sensor
+  baud_rate: 9600
 
 sensor:
-  - platform: dfrobot_sen0337
-    distance:
-      name: Distance
-    signal_strength:
-      name: Signal Strength
+  - platform: "a02yyuw"
+    name: "A02YYUW Distance"
+    uart_id: uart_sensor
 
 wifi:
   reboot_timeout: 15min

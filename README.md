@@ -1,16 +1,16 @@
 # Atom Lite DFRobot Distance Sensor
 
-ESPHome firmware for an [M5Stack Atom Lite](https://docs.m5stack.com/en/core/ATOM%20Lite) with a [DFRobot SEN0337](https://wiki.dfrobot.com/TOF_Laser_Range_Finder_SKU_SEN0337) TOF laser distance sensor.
+ESPHome firmware for an [M5Stack Atom Lite](https://docs.m5stack.com/en/core/ATOM%20Lite) with a [DFRobot SEN0311](https://wiki.dfrobot.com/sen0311/) (A02YYUW) ultrasound distance sensor.
 
-A local ESPHome external component reads the sensor's UART output and exposes distance (in meters) and signal strength as Home Assistant entities.
+A local ESPHome external component reads the sensor's UART output and exposes distance (in millimeters) as Home Assistant entities.
 
 ## Hardware
 
 - **M5Stack Atom Lite** (ESP32-PICO-D4, 240MHz, 4MB flash)
-- **DFRobot SEN0337** TOF laser distance sensor
+- **DFRobot SEN0331** Ultrasound distance sensor
   - TX: GPIO26
   - RX: GPIO32
-  - Baud rate: 115200
+  - Baud rate: 9600
 
 ## Prerequisites
 
@@ -50,8 +50,7 @@ The Improv via serial is also supported for WiFi configuration. To use it, conne
 
 Once connected to WiFi and Home Assistant, the device exposes:
 
-- **Distance** — measured distance in meters (from SEN0337 TOF sensor)
-- **Signal Strength** — signal strength of the TOF measurement
+- **Distance** — measured distance in millimeters (from SEN0311 sensor)
 
 Additional diagnostic sensors (WiFi signal, uptime, heap free, etc.) are also available.
 
@@ -68,7 +67,5 @@ The device runs a web server on port 80 (`http://<device-ip>/`). It provides:
 ## Configuration
 
 Main config: `atomlite-distance.yaml`
-
-Local component: `components/dfrobot_sen0337/`
 
 Shared packages in `packages/common/`: `wifi.yaml`, `uptime.yaml`, `debug.yaml`
