@@ -28,6 +28,11 @@ sensor:
   - platform: "a02yyuw"
     name: "A02YYUW Distance"
     uart_id: uart_sensor
+    filters:
+      - median:
+          window_size: 5
+          send_every: 1
+          send_first_at: 1
 
 wifi:
   reboot_timeout: 15min
