@@ -1,15 +1,15 @@
 # Atom Lite DFRobot Distance Sensor
 
-ESPHome firmware for an [M5Stack Atom Lite](https://docs.m5stack.com/en/core/ATOM%20Lite) with a [DFRobot SEN0337](https://wiki.dfrobot.com/TOF_Laser_Range_Finder_SKU_SEN0337) TOF laser distance sensor.
+ESPHome firmware for an [M5Stack Atom Lite](https://docs.m5stack.com/en/core/ATOM%20Lite) with a [DFRobot SEN0492](https://www.dfrobot.com/product-2372.html) laser distance sensor (RS-485 version).
 
-A local ESPHome external component reads the sensor's UART output and exposes distance (in meters) and signal strength as Home Assistant entities.
+A local ESPHome external component reads the sensor's output via the [RS-485 module](https://docs.m5stack.com/en/atom/Atomic%20RS485%20Base) and exposes distance (in millimeters) and sensor status as Home Assistant entities.
 
 ## Hardware
 
 - **M5Stack Atom Lite** (ESP32-PICO-D4, 240MHz, 4MB flash)
-- **DFRobot SEN0337** TOF laser distance sensor
-  - TX: GPIO26
-  - RX: GPIO32
+- **DFRobot SEN0492** TOF laser distance sensor
+  - TX: GPIO19
+  - RX: GPIO22
   - Baud rate: 115200
 
 ## Prerequisites
@@ -50,8 +50,8 @@ The Improv via serial is also supported for WiFi configuration. To use it, conne
 
 Once connected to WiFi and Home Assistant, the device exposes:
 
-- **Distance** — measured distance in meters (from SEN0337 TOF sensor)
-- **Signal Strength** — signal strength of the TOF measurement
+- **Distance** — measured distance in millimeters (from SEN0492 sensor)
+- **Sensor status** — 0x07 (No Update), 0x00 (Valid), 0x01 (Sigma Fail), 0x02 (Signal Fail), 0x03 (Min Range Fail), 0x04 (Phase Fail), 0x05 (Hardware Fail)
 
 Additional diagnostic sensors (WiFi signal, uptime, heap free, etc.) are also available.
 
@@ -59,7 +59,7 @@ Additional diagnostic sensors (WiFi signal, uptime, heap free, etc.) are also av
 
 The device runs a web server on port 80 (`http://<device-ip>/`). It provides:
 
-- Sensor readings (distance, signal strength)
+- Sensor readings (distance, status)
 - WiFi signal strength, IP address, SSID, and MAC address
 - Device uptime
 - Debug info (heap free, loop time, internal temperature)
@@ -68,7 +68,5 @@ The device runs a web server on port 80 (`http://<device-ip>/`). It provides:
 ## Configuration
 
 Main config: `atomlite-distance.yaml`
-
-Local component: `components/dfrobot_sen0337/`
 
 Shared packages in `packages/common/`: `wifi.yaml`, `uptime.yaml`, `debug.yaml`

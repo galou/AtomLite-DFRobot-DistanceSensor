@@ -20,19 +20,54 @@ external_components:
 
 uart:
   id: uart_sensor
-  tx_pin: GPIO26
-  rx_pin: GPIO32
+  tx_pin: GPIO19
+  rx_pin: GPIO22
   baud_rate: 115200
+  stop_bits: 1
+  parity: NONE
 
-dfrobot_sen0337:
+modbus:
+  id: modbus1
   uart_id: uart_sensor
 
+modbus_controller:
+  - id: modbus_sen0492
+    address: 0x50
+    modbus_id: modbus1
+    update_interval: 0.1s
+
 sensor:
-  - platform: dfrobot_sen0337
-    distance:
-      name: Distance
-    signal_strength:
-      name: Signal Strength
+  - platform: modbus_controller
+    modbus_controller_id: modbus_sen0492
+    address: 0x34
+    register_type: holding
+    name: "Distance"
+    unit_of_measurement: "mm"
+    value_type: U_WORD
+    accuracy_decimals: 0
+
+  - platform: modbus_controller
+    modbus_controller_id: modbus_sen0492
+    address: 0x35
+    register_type: holding
+    name: "Sensor Status"
+    value_type: U_WORD
+    accuracy_decimals: 0
+
+number:
+  - platform: modbus_controller
+    modbus_controller_id: modbus_sen0492
+    address: 0x36
+    register_type: holding
+    name: "Measurement Mode"
+    min_value: 1
+    max_value: 3
+    step: 1
+    value_type: U_WORD
+    icon: "mdi:ruler"
+    entity_category: "config"
+    unit_of_measurement: "mode"
+    mode: slider
 
 wifi:
   reboot_timeout: 15min
