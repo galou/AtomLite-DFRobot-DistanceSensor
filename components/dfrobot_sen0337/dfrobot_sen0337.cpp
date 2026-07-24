@@ -8,6 +8,34 @@ static const char *const TAG = "dfrobot_sen0337";
 
 static const uint8_t HEADER[] = {0x57, 0x00, 0xFF, 0x00};
 
+/*
+ * 0 	Valid measurement of distance
+ * 1 	Standard deviation is greater than 15mm
+ * 2 	Signal strength is below 1Mcps
+ * 4 	Phase is out of bounds
+ * 5 	HW error or VCSEL error
+ * 7 	Mismatch phase
+ * 8 	Internal algorithm underflow fault
+ * 14 	Invalid measurement of distance
+*/
+static const char *const STATUS_STRINGS[] = {
+    "Valid measurement of distance",            // 0
+    "Standard deviation is greater than 15mm",  // 1
+    "Signal strength is below 1Mcps",           // 2
+    "",                                         // 3 is unused
+    "Phase is out of bounds",                   // 4
+    "HW error or VCSEL error",                  // 5
+    "",                                         // 6 is unused
+    "Mismatch phase",                           // 7
+    "Internal algorithm underflow fault",       // 8
+    "",                                         // 9 is unused
+    "",                                         // 10 is unused
+    "",                                         // 11 is unused
+    "",                                         // 12 is unused
+    "",                                         // 13 is unused
+    "Invalid measurement of distance",          // 14
+};
+
 void DFRobotSEN0337Component::setup() {
   ESP_LOGCONFIG(TAG, "Setting up DFRobot SEN0337...");
 }
@@ -68,7 +96,8 @@ void DFRobotSEN0337Component::process_frame_() {
   uint16_t signal_strength = this->buffer_[12] | (this->buffer_[13] << 8);
 
   if (status != 0) {
-    ESP_LOGD(TAG, "Distance status not valid: %u", status);
+    const char *status_str = (status < sizeof(STATUS_STRINGS) / sizeof(STATUS_STRINGS[0])) ? STATUS_STRINGS[status] : "UNKNOWN STATUS";
+    ESP_LOGD(TAG, "Distance status not valid: %u (%s)", status, status_str);
     return;
   }
 
