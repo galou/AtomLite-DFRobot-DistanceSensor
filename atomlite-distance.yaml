@@ -20,8 +20,8 @@ external_components:
 
 uart:
   id: uart_sensor
-  tx_pin: GPIO26
-  rx_pin: GPIO32
+  tx_pin: GPIO26 # yellow with the HY2.0-4p cable from M5Stack
+  rx_pin: GPIO32 # white with the HY2.0-4p cable from M5Stack
   baud_rate: 115200
 
 dfrobot_sen0337:
